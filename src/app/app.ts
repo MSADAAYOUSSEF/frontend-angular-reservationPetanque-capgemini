@@ -1,12 +1,30 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, OnInit, inject, signal } from "@angular/core";
+import { TerrainService } from "./services/terrain.service";
+import { Terrain } from "./models/terrain.model";
 
 @Component({
-  selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  selector: "app-root",
+  standalone: true,
+  templateUrl: "./app.html",
+  styleUrl: "./app.css",
 })
-export class App {
-  protected readonly title = signal('frontend-angular-petanque');
+export class App implements OnInit {
+  private terrainService = inject(TerrainService);
+
+  terrain = signal<Terrain | null>(null);
+  erreur = signal<string | null>(null);
+
+  ngOnInit(): void {
+    this.terrainService.getTerrainById(1).subscribe({
+      next: (data) => {
+        this.terrain.set(data);
+      },
+      error: (err) => {
+        console.error("Erreur API :", err);
+        this.erreur.set(
+          "Impossible de récupérer le terrain n° 1 depuis Spring Boot",
+        );
+      },
+    });
+  }
 }
