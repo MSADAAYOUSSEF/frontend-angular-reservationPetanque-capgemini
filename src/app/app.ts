@@ -1,12 +1,16 @@
-import { Component, OnInit, inject, signal } from "@angular/core";
-import { TerrainService } from "./services/terrain.service";
-import { Terrain } from "./models/terrain.model";
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { TerrainService } from './services/terrain.service';
+import { Terrain } from './models/terrain.model';
+import { RouterOutlet, RouterLink } from '@angular/router';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-  selector: "app-root",
+  selector: 'app-root',
   standalone: true,
-  templateUrl: "./app.html",
-  styleUrl: "./app.css",
+  imports: [RouterOutlet, RouterLink, MatToolbarModule, MatButtonModule],
+  templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App implements OnInit {
   private terrainService = inject(TerrainService);
@@ -20,10 +24,8 @@ export class App implements OnInit {
         this.terrain.set(data);
       },
       error: (err) => {
-        console.error("Erreur API :", err);
-        this.erreur.set(
-          "Impossible de récupérer le terrain n° 1 depuis Spring Boot",
-        );
+        console.error('Erreur API :', err);
+        this.erreur.set('Impossible de récupérer le terrain n° 1 depuis Spring Boot');
       },
     });
   }

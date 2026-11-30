@@ -1,0 +1,54 @@
+<div class="auth-container">
+  <mat-card class="auth-card">
+    <mat-card-header>
+      <mat-card-title>Page de Connexion</mat-card-title>
+      <mat-card-subtitle>Connectez-vous pour accéder aux terrains de pétanque</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form (ngSubmit)="onLogin()" class="auth-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Nom d'utilisateur (Username)</mat-label>
+          <input
+            matInput
+            type="text"
+            name="username"
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            required
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe</mat-label>
+          <input
+            matInput
+            type="password"
+            name="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            required
+          />
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          [disabled]="!username() || !password()"
+        >
+          SE CONNECTER
+        </button>
+      </form>
+
+      @if (message()) {
+        <p class="info-msg">{{ message() }}</p>
+      }
+    </mat-card-content>
+
+    <mat-card-actions align="end">
+      <span>Pas encore de compte ?</span>
+      <a mat-button color="accent" routerLink="/register">Créer un compte</a>
+    </mat-card-actions>
+  </mat-card>
+</div>

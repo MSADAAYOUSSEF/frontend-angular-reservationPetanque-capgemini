@@ -1,11 +1,9 @@
-<div style="padding: 20px; font-family: Arial, sans-serif">
-  @if (terrain(); as t) {
+<mat-toolbar color="primary" style="display: flex; justify-content: space-between">
+  <span>Réservation Terrain Pétanque - Polytech 2026</span>
+  <div>
+    <a mat-button routerLink="/login">Connexion</a>
+    <a mat-button routerLink="/register">Inscription</a>
+  </div>
+</mat-toolbar>
 
-  <ul>
-    <li><strong>ID :</strong> {{ t.id }}</li>
-    <li><strong>Nom :</strong> {{ t.nom }}</li>
-    <li><strong>Description :</strong> {{ t.description }}</li>
-    <li><strong>Quantité :</strong> {{ t.quantite }}</li>
-  </ul>
-  }
-</div>
+<router-outlet />
