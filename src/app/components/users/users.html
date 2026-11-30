@@ -1,0 +1,124 @@
+<div class="page-container">
+  <div class="header-row">
+    <h2>Gestion des Utilisateurs</h2>
+    <button mat-raised-button color="primary" (click)="showAddForm.set(!showAddForm())">
+      <mat-icon>{{ showAddForm() ? 'close' : 'person_add' }}</mat-icon>
+      {{ showAddForm() ? 'Fermer' : 'Ajouter un utilisateur' }}
+    </button>
+  </div>
+
+  @if (showAddForm()) {
+    <mat-card class="form-card">
+      <mat-card-title>Nouvel utilisateur</mat-card-title>
+      <form (ngSubmit)="ajouterUtilisateur()" class="inline-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Nom</mat-label>
+          <input matInput [ngModel]="nom()" (ngModelChange)="nom.set($event)" name="nom" required />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Prénom</mat-label>
+          <input
+            matInput
+            [ngModel]="prenom()"
+            (ngModelChange)="prenom.set($event)"
+            name="prenom"
+            required
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            type="email"
+            [ngModel]="mail()"
+            (ngModelChange)="mail.set($event)"
+            name="mail"
+            required
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Username</mat-label>
+          <input
+            matInput
+            [ngModel]="username()"
+            (ngModelChange)="username.set($event)"
+            name="username"
+            required
+          />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe</mat-label>
+          <input
+            matInput
+            type="password"
+            [ngModel]="password()"
+            (ngModelChange)="password.set($event)"
+            name="password"
+            required
+          />
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="accent"
+          type="submit"
+          [disabled]="!nom() || !prenom() || !mail() || !username() || !password()"
+        >
+          Enregistrer
+        </button>
+      </form>
+    </mat-card>
+  }
+
+  <mat-card class="table-card">
+    <table mat-table [dataSource]="dataSource" class="full-width">
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let u">{{ u.id }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="nom">
+        <th mat-header-cell *matHeaderCellDef>Nom</th>
+        <td mat-cell *matCellDef="let u">{{ u.nom }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="prenom">
+        <th mat-header-cell *matHeaderCellDef>Prénom</th>
+        <td mat-cell *matCellDef="let u">{{ u.prenom }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="mail">
+        <th mat-header-cell *matHeaderCellDef>Email</th>
+        <td mat-cell *matCellDef="let u">{{ u.mail }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>Username</th>
+        <td mat-cell *matCellDef="let u">{{ u.username }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>Actions</th>
+        <td mat-cell *matCellDef="let u">
+          <button
+            mat-icon-button
+            color="warn"
+            (click)="supprimerUtilisateur(u.id)"
+            title="Supprimer"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons></mat-paginator>
+  </mat-card>
+</div>
