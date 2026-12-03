@@ -2,10 +2,12 @@ import { Routes } from '@angular/router';
 import { Login } from './components/login/login';
 import { Register } from './components/register/register';
 import { Users } from './components/users/users';
+import { Terrains } from './components/terrains/terrains';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'users', component: Users },
+  { path: 'terrains', component: Terrains },
 ];
