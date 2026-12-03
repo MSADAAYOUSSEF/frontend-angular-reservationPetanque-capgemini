@@ -1,0 +1,24 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { Reservation, CreateReservationRequest } from '../models/reservation.model';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ReservationService {
+  private http = inject(HttpClient);
+  private apiUrl = '/api/v1/reservations';
+
+  getAllReservations(): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(this.apiUrl);
+  }
+
+  createReservation(req: CreateReservationRequest): Observable<Reservation> {
+    return this.http.post<Reservation>(this.apiUrl, req);
+  }
+
+  deleteReservation(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+}

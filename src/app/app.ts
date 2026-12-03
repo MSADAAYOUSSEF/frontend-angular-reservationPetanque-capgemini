@@ -13,20 +13,5 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrl: './app.css',
 })
 export class App implements OnInit {
-  private terrainService = inject(TerrainService);
-
-  terrain = signal<Terrain | null>(null);
-  erreur = signal<string | null>(null);
-
-  ngOnInit(): void {
-    this.terrainService.getTerrainById(1).subscribe({
-      next: (data) => {
-        this.terrain.set(data);
-      },
-      error: (err) => {
-        console.error('Erreur API :', err);
-        this.erreur.set('Impossible de récupérer le terrain n° 1 depuis Spring Boot');
-      },
-    });
-  }
+  ngOnInit(): void {}
 }

@@ -3,6 +3,7 @@ import { Login } from './components/login/login';
 import { Register } from './components/register/register';
 import { Users } from './components/users/users';
 import { Terrains } from './components/terrains/terrains';
+import { Reservations } from './components/reservations/reservations';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -10,4 +11,5 @@ export const routes: Routes = [
   { path: 'register', component: Register },
   { path: 'users', component: Users },
   { path: 'terrains', component: Terrains },
+  { path: 'reservations', component: Reservations },
 ];
