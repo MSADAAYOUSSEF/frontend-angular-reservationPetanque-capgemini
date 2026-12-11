@@ -8,13 +8,13 @@
     <mat-card-content>
       <form (ngSubmit)="onLogin()" class="auth-form">
         <mat-form-field appearance="outline">
-          <mat-label>Nom d'utilisateur (Username)</mat-label>
+          <mat-label>Adresse e-mail</mat-label>
           <input
             matInput
-            type="text"
-            name="username"
-            [ngModel]="username()"
-            (ngModelChange)="username.set($event)"
+            type="email"
+            name="mail"
+            [ngModel]="mail()"
+            (ngModelChange)="mail.set($event)"
             required
           />
         </mat-form-field>
@@ -31,18 +31,13 @@
           />
         </mat-form-field>
 
-        <button
-          mat-raised-button
-          color="primary"
-          type="submit"
-          [disabled]="!username() || !password()"
-        >
+        <button mat-raised-button color="primary" type="submit" [disabled]="!mail() || !password()">
           SE CONNECTER
         </button>
       </form>
 
-      @if (message()) {
-        <p class="info-msg">{{ message() }}</p>
+      @if (erreur()) {
+        <p class="info-msg" style="color: #d32f2f">{{ erreur() }}</p>
       }
     </mat-card-content>
 

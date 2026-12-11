@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-register',
@@ -21,23 +22,32 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrl: '../login/login.css',
 })
 export class Register {
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
   nom = signal('');
   prenom = signal('');
   mail = signal('');
-  username = signal('');
   password = signal('');
-  message = signal<string | null>(null);
+  erreur = signal<string | null>(null);
 
   onRegister(): void {
-    console.log('Données prêtes pour CreateUserRequest :', {
-      nom: this.nom(),
-      prenom: this.prenom(),
-      mail: this.mail(),
-      username: this.username(),
-      password: this.password(),
-    });
-    this.message.set(
-      `Compte prêt à être envoyé pour ${this.prenom()} ${this.nom()} (${this.username()})`,
-    );
+    this.erreur.set(null);
+
+    this.authService
+      .register({
+        nom: this.nom(),
+        prenom: this.prenom(),
+        mail: this.mail(),
+        password: this.password(),
+      })
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/terrains']);
+        },
+        error: (err) => {
+          this.erreur.set(err.error?.message || "Erreur lors de l'inscription.");
+        },
+      });
   }
 }

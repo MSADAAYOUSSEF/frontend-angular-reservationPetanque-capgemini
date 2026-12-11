@@ -1,10 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -21,15 +22,28 @@ import { MatButtonModule } from '@angular/material/button';
   styleUrl: './login.css',
 })
 export class Login {
-  username = signal('');
+  private authService = inject(AuthService);
+  private router = inject(Router);
+
+  mail = signal('');
   password = signal('');
-  message = signal<string | null>(null);
+  erreur = signal<string | null>(null);
 
   onLogin(): void {
-    console.log('Tentative de connexion :', {
-      username: this.username(),
-      password: this.password(),
-    });
-    this.message.set(`Formulaire prêt pour l'utilisateur : ${this.username()}`);
+    this.erreur.set(null);
+
+    this.authService
+      .login({
+        mail: this.mail(),
+        password: this.password(),
+      })
+      .subscribe({
+        next: () => {
+          this.router.navigate(['/terrains']);
+        },
+        error: () => {
+          this.erreur.set('Email ou mot de passe incorrect.');
+        },
+      });
   }
 }

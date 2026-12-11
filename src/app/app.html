@@ -1,11 +1,15 @@
 <mat-toolbar color="primary" style="display: flex; justify-content: space-between">
   <span>Open Data Polytech 2026 — Pétanque</span>
   <div>
-    <a mat-button routerLink="/users">Utilisateurs</a>
-    <a mat-button routerLink="/terrains">Terrains</a>
-    <a mat-button routerLink="/reservations">Réservations</a>
-    <a mat-button routerLink="/login">Connexion</a>
-    <a mat-button routerLink="/register">Inscription</a>
+    @if (authService.isAuthenticated()) {
+      <a mat-button routerLink="/terrains">Terrains</a>
+      <a mat-button routerLink="/reservations">Réservations</a>
+      <a mat-button routerLink="/users">Utilisateurs</a>
+      <button mat-button (click)="authService.logout()">Déconnexion</button>
+    } @else {
+      <a mat-button routerLink="/login">Connexion</a>
+      <a mat-button routerLink="/register">Inscription</a>
+    }
   </div>
 </mat-toolbar>
 
