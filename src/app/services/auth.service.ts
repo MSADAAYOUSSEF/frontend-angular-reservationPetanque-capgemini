@@ -13,7 +13,7 @@ export class AuthService {
   private apiUrl = '/api/v1/auth';
   private readonly TOKEN_KEY = 'petanque_jwt_token';
 
-  isAuthenticated = signal<boolean>(!!this.getToken());
+  isAuthenticated = signal<boolean>(this.hasValidToken());
 
   login(credentials: LoginRequest): Observable<JwtResponse> {
     return this.http
@@ -34,6 +34,37 @@ export class AuthService {
 
   getToken(): string | null {
     return localStorage.getItem(this.TOKEN_KEY);
+  }
+
+  hasValidToken(): boolean {
+    const token = this.getToken();
+    if (!token) {
+      return false;
+    }
+
+    if (this.isTokenExpired(token)) {
+      localStorage.removeItem(this.TOKEN_KEY);
+      return false;
+    }
+
+    return true;
+  }
+
+  isTokenExpired(token: string): boolean {
+    try {
+      const payloadBase64 = token.split('.')[1];
+      const payloadJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
+      const payload = JSON.parse(payloadJson);
+
+      if (!payload.exp) {
+        return false;
+      }
+
+      const expirationTimeMs = payload.exp * 1000;
+      return Date.now() >= expirationTimeMs;
+    } catch {
+      return true;
+    }
   }
 
   logout(): void {
