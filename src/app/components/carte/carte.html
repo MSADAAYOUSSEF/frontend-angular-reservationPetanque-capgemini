@@ -1,0 +1,12 @@
+<div class="map-page">
+  <div class="map-header">
+    <h2>Carte des Terrains de Pétanque — Tours Métropole</h2>
+    <span>{{ totalMarqueurs() }} terrains affichés</span>
+  </div>
+
+  @if (erreur()) {
+    <p style="color: #d32f2f">{{ erreur() }}</p>
+  }
+
+  <div id="map"></div>
+</div>

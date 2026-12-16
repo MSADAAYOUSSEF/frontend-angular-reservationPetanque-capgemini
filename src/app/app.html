@@ -3,6 +3,7 @@
   <div>
     @if (authService.isAuthenticated()) {
       <a mat-button routerLink="/terrains">Terrains</a>
+      <a mat-button routerLink="/carte">Carte</a>
       <a mat-button routerLink="/reservations">Réservations</a>
       <a mat-button routerLink="/users">Utilisateurs</a>
       <button mat-button (click)="authService.logout()">Déconnexion</button>
