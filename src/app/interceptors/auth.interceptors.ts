@@ -13,7 +13,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   if (token && authService.isTokenExpired(token)) {
     authService.logout();
-    return throwError(() => new Error('Session expirée, veuillez vous reconnexter.'));
+    return throwError(() => new Error('Session expirée, veuillez vous reconnecter.'));
   }
 
   const requestToSend = token
@@ -22,7 +22,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(requestToSend).pipe(
     catchError((error: HttpErrorResponse) => {
-      if (error.status === 401 || error.status === 403) {
+      if (error.status === 401) {
         authService.logout();
       }
       return throwError(() => error);
