@@ -10,3 +10,9 @@ export interface Terrain {
   description?: string | null;
   coordonneesDto?: Coordonnees | null;
 }
+
+export interface UpdateTerrainRequest {
+  nom: string;
+  description?: string | null;
+  coordonnees?: Coordonnees | null;
+}

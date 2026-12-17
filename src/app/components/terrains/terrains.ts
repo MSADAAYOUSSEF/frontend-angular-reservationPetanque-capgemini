@@ -8,7 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TerrainService } from '../../services/terrain.service';
-import { Terrain } from '../../models/terrain.model';
+import { Terrain, UpdateTerrainRequest } from '../../models/terrain.model';
 
 @Component({
   selector: 'app-terrains',
@@ -34,7 +34,8 @@ export class Terrains implements OnInit, AfterViewInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  showAddForm = signal(false);
+  showForm = signal(false);
+  editingTerrainId = signal<number | null>(null);
   message = signal<string | null>(null);
   erreur = signal<string | null>(null);
 
@@ -64,28 +65,78 @@ export class Terrains implements OnInit, AfterViewInit {
     });
   }
 
-  ajouterTerrain(): void {
+  toggleForm(): void {
+    if (this.showForm()) {
+      this.resetForm();
+    } else {
+      this.resetForm();
+      this.showForm.set(true);
+    }
+  }
+
+  ouvrirModification(terrain: Terrain): void {
+    this.erreur.set(null);
+    this.message.set(null);
+    this.editingTerrainId.set(terrain.id ?? null);
+    this.nom.set(terrain.nom);
+    this.description.set(terrain.description ?? '');
+    this.quantite.set(terrain.quantite);
+    this.latitude.set(terrain.coordonneesDto?.latitude ?? '');
+    this.longitude.set(terrain.coordonneesDto?.longitude ?? '');
+    this.showForm.set(true);
+  }
+
+  enregistrerTerrain(): void {
+    this.erreur.set(null);
+    this.message.set(null);
+
     const hasCoords = this.latitude().trim() !== '' && this.longitude().trim() !== '';
     const descTrimmed = this.description().trim();
+    const coordonnees = hasCoords
+      ? { latitude: this.latitude().trim(), longitude: this.longitude().trim() }
+      : null;
 
-    const newTerrain: Terrain = {
-      nom: this.nom(),
-      description: descTrimmed !== '' ? descTrimmed : null,
-      quantite: this.quantite(),
-      coordonneesDto: hasCoords ? { latitude: this.latitude(), longitude: this.longitude() } : null,
-    };
+    const id = this.editingTerrainId();
+    if (id !== null) {
+      const payload: UpdateTerrainRequest = {
+        nom: this.nom().trim(),
+        description: descTrimmed !== '' ? descTrimmed : null,
+        coordonnees,
+      };
 
-    this.terrainService.createTerrain(newTerrain).subscribe({
-      next: (created) => {
-        this.dataSource.data = [...this.dataSource.data, created];
-        this.message.set(`Terrain "${created.nom}" ajouté !`);
-        this.erreur.set(null);
-        this.resetForm();
-      },
-      error: (err) => {
-        this.erreur.set(err.error?.message || 'Erreur lors de la création du terrain');
-      },
-    });
+      this.terrainService.updateTerrain(id, payload).subscribe({
+        next: (updated) => {
+          this.dataSource.data = this.dataSource.data.map((t) => (t.id === id ? updated : t));
+          this.message.set(`Terrain "${updated.nom}" modifié !`);
+          this.resetForm();
+        },
+        error: (err) => {
+          const msg =
+            err.error?.detail || err.error?.message || 'Erreur lors de la modification du terrain.';
+          this.erreur.set(msg);
+        },
+      });
+    } else {
+      const newTerrain: Terrain = {
+        nom: this.nom().trim(),
+        description: descTrimmed !== '' ? descTrimmed : null,
+        quantite: this.quantite(),
+        coordonneesDto: coordonnees,
+      };
+
+      this.terrainService.createTerrain(newTerrain).subscribe({
+        next: (created) => {
+          this.dataSource.data = [...this.dataSource.data, created];
+          this.message.set(`Terrain "${created.nom}" ajouté !`);
+          this.resetForm();
+        },
+        error: (err) => {
+          const msg =
+            err.error?.detail || err.error?.message || 'Erreur lors de la création du terrain.';
+          this.erreur.set(msg);
+        },
+      });
+    }
   }
 
   supprimerTerrain(id: number): void {
@@ -94,18 +145,21 @@ export class Terrains implements OnInit, AfterViewInit {
         this.dataSource.data = this.dataSource.data.filter((t) => t.id !== id);
         this.message.set(`Terrain #${id} supprimé.`);
       },
-      error: () => {
-        this.erreur.set('Impossible de supprimer ce terrain.');
+      error: (err) => {
+        const msg =
+          err.error?.detail || err.error?.message || 'Impossible de supprimer ce terrain.';
+        this.erreur.set(msg);
       },
     });
   }
 
   private resetForm(): void {
+    this.editingTerrainId.set(null);
     this.nom.set('');
     this.description.set('');
     this.quantite.set(1);
     this.latitude.set('');
     this.longitude.set('');
-    this.showAddForm.set(false);
+    this.showForm.set(false);
   }
 }

@@ -51,7 +51,8 @@ export class Reservations implements OnInit, AfterViewInit {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  showAddForm = signal(false);
+  showForm = signal(false);
+  editingReservationId = signal<number | null>(null);
   message = signal<string | null>(null);
   erreur = signal<string | null>(null);
 
@@ -82,7 +83,28 @@ export class Reservations implements OnInit, AfterViewInit {
     });
   }
 
-  ajouterReservation(): void {
+  toggleForm(): void {
+    if (this.showForm()) {
+      this.resetForm();
+    } else {
+      this.resetForm();
+      this.showForm.set(true);
+    }
+  }
+
+  ouvrirModification(reservation: Reservation): void {
+    this.erreur.set(null);
+    this.message.set(null);
+    this.editingReservationId.set(reservation.id);
+    this.selectedTerrainId.set(reservation.terrainDto?.id ?? null);
+    this.nbPistes.set(reservation.reservation);
+    // datetime-local attend "YYYY-MM-DDTHH:mm" (16 caractères)
+    this.dateDebut.set(reservation.date_debut ? reservation.date_debut.slice(0, 16) : '');
+    this.dateFin.set(reservation.date_fin ? reservation.date_fin.slice(0, 16) : '');
+    this.showForm.set(true);
+  }
+
+  enregistrerReservation(): void {
     this.erreur.set(null);
     this.message.set(null);
 
@@ -105,22 +127,42 @@ export class Reservations implements OnInit, AfterViewInit {
       dateFin: fin,
     };
 
-    this.reservationService.createReservation(req).subscribe({
-      next: (created) => {
-        this.dataSource.data = [...this.dataSource.data, created];
-        this.message.set(`Réservation #${created.id} enregistrée !`);
-        this.erreur.set(null);
-        this.resetForm();
-      },
-      error: (err) => {
-        const msg =
-          err.error?.detail ||
-          err.error?.message ||
-          (typeof err.error === 'string' ? err.error : null) ||
-          'Erreur lors de la création de la réservation';
-        this.erreur.set(msg);
-      },
-    });
+    const id = this.editingReservationId();
+    if (id !== null) {
+      this.reservationService.updateReservation(id, req).subscribe({
+        next: (updated) => {
+          this.dataSource.data = this.dataSource.data.map((r) => (r.id === id ? updated : r));
+          this.message.set(`Réservation #${updated.id} modifiée !`);
+          this.erreur.set(null);
+          this.resetForm();
+        },
+        error: (err) => {
+          const msg =
+            err.error?.detail ||
+            err.error?.message ||
+            (typeof err.error === 'string' ? err.error : null) ||
+            'Erreur lors de la modification de la réservation.';
+          this.erreur.set(msg);
+        },
+      });
+    } else {
+      this.reservationService.createReservation(req).subscribe({
+        next: (created) => {
+          this.dataSource.data = [...this.dataSource.data, created];
+          this.message.set(`Réservation #${created.id} enregistrée !`);
+          this.erreur.set(null);
+          this.resetForm();
+        },
+        error: (err) => {
+          const msg =
+            err.error?.detail ||
+            err.error?.message ||
+            (typeof err.error === 'string' ? err.error : null) ||
+            'Erreur lors de la création de la réservation.';
+          this.erreur.set(msg);
+        },
+      });
+    }
   }
 
   supprimerReservation(id: number): void {
@@ -129,15 +171,20 @@ export class Reservations implements OnInit, AfterViewInit {
         this.dataSource.data = this.dataSource.data.filter((r) => r.id !== id);
         this.message.set(`Réservation #${id} annulée.`);
       },
-      error: () => this.erreur.set('Impossible de supprimer cette réservation.'),
+      error: (err) => {
+        const msg =
+          err.error?.detail || err.error?.message || 'Impossible de supprimer cette réservation.';
+        this.erreur.set(msg);
+      },
     });
   }
 
   private resetForm(): void {
+    this.editingReservationId.set(null);
     this.selectedTerrainId.set(null);
     this.nbPistes.set(1);
     this.dateDebut.set('');
     this.dateFin.set('');
-    this.showAddForm.set(false);
+    this.showForm.set(false);
   }
 }

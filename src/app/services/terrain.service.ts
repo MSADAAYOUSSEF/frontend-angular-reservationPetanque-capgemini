@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Terrain } from '../models/terrain.model';
+import { Terrain, UpdateTerrainRequest } from '../models/terrain.model';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +20,10 @@ export class TerrainService {
 
   createTerrain(terrain: Terrain): Observable<Terrain> {
     return this.http.post<Terrain>(this.apiUrl, terrain);
+  }
+
+  updateTerrain(id: number, terrain: UpdateTerrainRequest): Observable<Terrain> {
+    return this.http.put<Terrain>(`${this.apiUrl}/${id}`, terrain);
   }
 
   deleteTerrain(id: number): Observable<void> {

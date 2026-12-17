@@ -18,6 +18,10 @@ export class ReservationService {
     return this.http.post<Reservation>(this.apiUrl, req);
   }
 
+  updateReservation(id: number, req: CreateReservationRequest): Observable<Reservation> {
+    return this.http.put<Reservation>(`${this.apiUrl}/${id}`, req);
+  }
+
   deleteReservation(id: number): Observable<void> {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }

@@ -1,9 +1,9 @@
 <div class="page-container">
   <div class="header-row">
     <h2>Gestion des Réservations</h2>
-    <button mat-raised-button color="primary" (click)="showAddForm.set(!showAddForm())">
-      <mat-icon>{{ showAddForm() ? 'close' : 'event_available' }}</mat-icon>
-      {{ showAddForm() ? 'Fermer' : 'Nouvelle réservation' }}
+    <button mat-raised-button color="primary" (click)="toggleForm()">
+      <mat-icon>{{ showForm() ? 'close' : 'event_available' }}</mat-icon>
+      {{ showForm() ? 'Fermer' : 'Nouvelle réservation' }}
     </button>
   </div>
 
@@ -14,10 +14,16 @@
     <p class="warn-banner">{{ erreur() }}</p>
   }
 
-  @if (showAddForm()) {
+  @if (showForm()) {
     <mat-card class="form-card">
-      <mat-card-title>Réserver un terrain</mat-card-title>
-      <form (ngSubmit)="ajouterReservation()" class="inline-form">
+      <mat-card-title>
+        {{
+          editingReservationId() !== null
+            ? 'Modifier la réservation #' + editingReservationId()
+            : 'Réserver un terrain'
+        }}
+      </mat-card-title>
+      <form (ngSubmit)="enregistrerReservation()" class="inline-form">
         <mat-form-field appearance="outline">
           <mat-label>Terrain de pétanque</mat-label>
           <mat-select
@@ -75,7 +81,7 @@
           type="submit"
           [disabled]="!selectedTerrainId() || !dateDebut() || !dateFin() || nbPistes() < 1"
         >
-          Réserver
+          {{ editingReservationId() !== null ? 'Mettre à jour' : 'Réserver' }}
         </button>
       </form>
     </mat-card>
@@ -118,6 +124,14 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>Actions</th>
         <td mat-cell *matCellDef="let r">
+          <button
+            mat-icon-button
+            color="primary"
+            (click)="ouvrirModification(r)"
+            title="Modifier la réservation"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
           <button
             mat-icon-button
             color="warn"
