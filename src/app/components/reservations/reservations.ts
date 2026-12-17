@@ -10,10 +10,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ReservationService } from '../../services/reservation.service';
-import { UserService } from '../../services/user.service';
 import { TerrainService } from '../../services/terrain.service';
 import { Reservation, CreateReservationRequest } from '../../models/reservation.model';
-import { Utilisateur } from '../../models/utilisateur.model';
 import { Terrain } from '../../models/terrain.model';
 
 @Component({
@@ -36,7 +34,6 @@ import { Terrain } from '../../models/terrain.model';
 })
 export class Reservations implements OnInit, AfterViewInit {
   private reservationService = inject(ReservationService);
-  private userService = inject(UserService);
   private terrainService = inject(TerrainService);
 
   displayedColumns: string[] = [
@@ -50,7 +47,6 @@ export class Reservations implements OnInit, AfterViewInit {
   ];
   dataSource = new MatTableDataSource<Reservation>([]);
 
-  utilisateurs = signal<Utilisateur[]>([]);
   terrains = signal<Terrain[]>([]);
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -59,7 +55,6 @@ export class Reservations implements OnInit, AfterViewInit {
   message = signal<string | null>(null);
   erreur = signal<string | null>(null);
 
-  selectedUserId = signal<number | null>(null);
   selectedTerrainId = signal<number | null>(null);
   nbPistes = signal<number>(1);
   dateDebut = signal('');
@@ -82,32 +77,32 @@ export class Reservations implements OnInit, AfterViewInit {
       error: () => this.erreur.set('Impossible de charger les réservations depuis Spring Boot.'),
     });
 
-    this.userService.getAllUtilisateurs().subscribe({
-      next: (users) => this.utilisateurs.set(users),
-    });
-
     this.terrainService.getAllTerrains().subscribe({
       next: (terrains) => this.terrains.set(terrains),
     });
   }
 
   ajouterReservation(): void {
-    if (
-      !this.selectedUserId() ||
-      !this.selectedTerrainId() ||
-      !this.dateDebut() ||
-      !this.dateFin()
-    ) {
+    this.erreur.set(null);
+    this.message.set(null);
+
+    if (!this.selectedTerrainId() || !this.dateDebut() || !this.dateFin()) {
+      return;
+    }
+
+    const debut = this.dateDebut().length === 16 ? `${this.dateDebut()}:00` : this.dateDebut();
+    const fin = this.dateFin().length === 16 ? `${this.dateFin()}:00` : this.dateFin();
+
+    if (new Date(debut) >= new Date(fin)) {
+      this.erreur.set('La date de début doit être antérieure à la date de fin.');
       return;
     }
 
     const req: CreateReservationRequest = {
-      utilisateurId: this.selectedUserId()!,
       terrainId: this.selectedTerrainId()!,
       reservation: this.nbPistes(),
-
-      dateDebut: this.dateDebut().length === 16 ? `${this.dateDebut()}:00` : this.dateDebut(),
-      dateFin: this.dateFin().length === 16 ? `${this.dateFin()}:00` : this.dateFin(),
+      dateDebut: debut,
+      dateFin: fin,
     };
 
     this.reservationService.createReservation(req).subscribe({
@@ -118,7 +113,12 @@ export class Reservations implements OnInit, AfterViewInit {
         this.resetForm();
       },
       error: (err) => {
-        this.erreur.set(err.error?.message || 'Erreur lors de la création de la réservation');
+        const msg =
+          err.error?.detail ||
+          err.error?.message ||
+          (typeof err.error === 'string' ? err.error : null) ||
+          'Erreur lors de la création de la réservation';
+        this.erreur.set(msg);
       },
     });
   }
@@ -134,7 +134,6 @@ export class Reservations implements OnInit, AfterViewInit {
   }
 
   private resetForm(): void {
-    this.selectedUserId.set(null);
     this.selectedTerrainId.set(null);
     this.nbPistes.set(1);
     this.dateDebut.set('');

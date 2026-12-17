@@ -12,7 +12,6 @@ export interface Reservation {
 
 export interface CreateReservationRequest {
   terrainId: number;
-  utilisateurId: number;
   reservation: number;
   dateDebut: string;
   dateFin: string;
