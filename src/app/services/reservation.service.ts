@@ -14,6 +14,10 @@ export class ReservationService {
     return this.http.get<Reservation[]>(this.apiUrl);
   }
 
+  getMyReservations(): Observable<Reservation[]> {
+    return this.http.get<Reservation[]>(`${this.apiUrl}/me`);
+  }
+
   createReservation(req: CreateReservationRequest): Observable<Reservation> {
     return this.http.post<Reservation>(this.apiUrl, req);
   }

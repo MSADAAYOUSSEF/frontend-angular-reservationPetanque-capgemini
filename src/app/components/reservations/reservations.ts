@@ -13,6 +13,7 @@ import { ReservationService } from '../../services/reservation.service';
 import { TerrainService } from '../../services/terrain.service';
 import { Reservation, CreateReservationRequest } from '../../models/reservation.model';
 import { Terrain } from '../../models/terrain.model';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-reservations',
@@ -35,6 +36,7 @@ import { Terrain } from '../../models/terrain.model';
 export class Reservations implements OnInit, AfterViewInit {
   private reservationService = inject(ReservationService);
   private terrainService = inject(TerrainService);
+  private authService = inject(AuthService);
 
   displayedColumns: string[] = [
     'id',
@@ -70,7 +72,11 @@ export class Reservations implements OnInit, AfterViewInit {
   }
 
   chargerDonnees(): void {
-    this.reservationService.getAllReservations().subscribe({
+    const reservations$ = this.authService.isAdmin()
+      ? this.reservationService.getAllReservations()
+      : this.reservationService.getMyReservations();
+
+    reservations$.subscribe({
       next: (list) => {
         this.dataSource.data = list;
         this.erreur.set(null);
@@ -82,7 +88,6 @@ export class Reservations implements OnInit, AfterViewInit {
       next: (terrains) => this.terrains.set(terrains),
     });
   }
-
   toggleForm(): void {
     if (this.showForm()) {
       this.resetForm();
